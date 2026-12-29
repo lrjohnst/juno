@@ -4,6 +4,18 @@ App-specifieke changelog. Server-niveau werk staat in `/home/claude/CHANGELOG.md
 
 ---
 
+## 2026-12-29 — Een niet-geclaimde tick blijft niet meer eindeloos open staan
+
+- Probleem: `schedule()` zet geen tick klaar zolang er een open tick is, en `abandonStale()` kijkt alleen naar
+  Claimed. Een tick die nooit geclaimd werd (cron uit, kernelfout vóór de claim) blokkeerde Juno dus stil.
+- `Tick::cancelStale()` + scheduler-taak `ticks:cancel-stale` (vóór `abandon-stale`): een Scheduled tick ouder dan
+  `juno.tick_claim_after` (10 min, `JUNO_TICK_CLAIM_AFTER`) krijgt `Canceled` en Lucas krijgt een mail. Niet tijdens
+  een pauze. Een Canceled tick telt, net als Failed, mee als head: de rol ervan wordt overgeslagen.
+- Getest in een teruggedraaide transactie: 15 min oud → Canceled, 5 min oud → blijft Scheduled, gepauzeerd → niets.
+- Hoort bij kernel-commit "tick.php: lock tegen twee ticks tegelijk".
+
+---
+
 ## 2026-10-28 (III) — Interface: Team en Inbox
 
 - **Team** (`/team`): per teamlid de rol, rolprompt, aantal ticks, laatste tick, de chat (sessie die de volgende

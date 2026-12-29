@@ -17,6 +17,10 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Eerst opruimen, dan klaarzetten: anders blokkeert een vastgelopen tick de volgende.
+Schedule::call(fn () => Tick::cancelStale())
+    ->name('ticks:cancel-stale')
+    ->everyMinute();
+
 Schedule::call(fn () => Tick::abandonStale())
     ->name('ticks:abandon-stale')
     ->everyMinute();

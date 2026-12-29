@@ -6,6 +6,7 @@
 
 | Item | Notities |
 |------|----------|
+| Tickbudget (voorwaarde vóór de eerste echte Claude-run) | Een tick mag `tick_abandon_after` (90 min) duren, maar compact, recap en hoofdwerk zijn elk een dispatch van max. `dispatch_timeout` (60 min). Plan: `Tick::remainingSeconds()` en `DispatchController::store` geeft `min(dispatch_timeout, restant − 5 min)`, onder 60 s een 409. Tot die tijd kan een tick Abandoned worden terwijl de kernel doorwerkt. |
 | Rolprompts | `role_experimentation.md`, `role_doing.md`, `role_reflection.md` zijn nog leeg. |
 | Let op: 1 MB per request | Nginx heeft geen `client_max_body_size`, dus een document groter dan ~1 MB komt niet door (413). Nu geen probleem; bij grote documenten de vhost aanpassen. |
 

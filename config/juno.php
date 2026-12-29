@@ -21,6 +21,9 @@ return [
 
     'tick_abandon_after' => (int) env('JUNO_TICK_ABANDON_AFTER', 90),
 
+    // Na zoveel minuten zonder claim krijgt een Scheduled tick het event 'Canceled' (niet tijdens een pauze).
+    'tick_claim_after' => (int) env('JUNO_TICK_CLAIM_AFTER', 10),
+
     /*
     |--------------------------------------------------------------------------
     | Journal

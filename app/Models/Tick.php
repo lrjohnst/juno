@@ -275,6 +275,43 @@ class Tick extends Model
         return $abandoned;
     }
 
+    /**
+     * Annuleert Scheduled ticks die na tick_claim_after minuten nog niet geclaimd zijn, en mailt Lucas: de
+     * kernel draait niet of faalt vóór de claim, en een open tick blokkeert schedule() voor altijd.
+     * Niet tijdens een pauze: dan wacht een Scheduled tick bewust (rollback-procedure).
+     */
+    public static function cancelStale(): int
+    {
+        if (Juno::isPaused()) {
+            return 0;
+        }
+
+        $minutes = (int) config('juno.tick_claim_after');
+        $canceled = 0;
+
+        foreach (static::whereStatus(TickEventLabel::Scheduled)->get() as $tick) {
+            if ($tick->getStatus()->happened_at->gt(now()->subMinutes($minutes))) {
+                continue;
+            }
+
+            $tick->setStatus([
+                'label' => TickEventLabel::Canceled,
+                'description' => "Niet geclaimd binnen {$minutes} minuten na Scheduled.",
+            ]);
+            $canceled++;
+
+            $role = $tick->role?->value ?? 'zonder rol';
+            MailLucas::trySend(
+                "Juno: tick {$tick->id} ({$role}) geannuleerd",
+                "<p>Tick <strong>{$tick->id}</strong> ({$role}) is geannuleerd: de kernel claimde hem niet binnen {$minutes} minuten na Scheduled.</p>"
+                .'<p>Controleer of de cron <code>/etc/cron.d/juno-tick</code> draait en kijk in <code>/home/juno/kernel/tick.log</code>.</p>'
+                ."<p><a href=\"https://juno.lucasjohnston.nl/ticks/{$tick->id}\">Bekijk de tick</a></p>",
+            );
+        }
+
+        return $canceled;
+    }
+
     private static function createScheduled(?self $parent, TickRole $role, string $description): self
     {
         $tick = static::create(['parent_id' => $parent?->id, 'role' => $role]);
