@@ -19,6 +19,7 @@ class ApiToken extends Model
         'kernel' => 'Kernel: ticks, documenten, journal, dispatches, mail',
         'library.read' => 'Library lezen',
         'library.write' => 'Library schrijven',
+        'dispatch.read' => 'Eigen dispatches (opdrachten en antwoorden) en chats van de agent van de tick die loopt lezen',
         'journal.read' => 'Journal lezen',
         'journal.write' => 'Journal schrijven (bij de tick die loopt)',
         'email.read' => 'Berichten van en aan de agent van de tick die loopt lezen',

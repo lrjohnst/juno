@@ -49,4 +49,7 @@ return [
 
     'dispatch_timeout' => (int) env('JUNO_DISPATCH_TIMEOUT', 60),
 
+    // GET /agent/dispatches: zoveel opdrachten (nieuwste eerst) als de agent niet zelf ?limit= meegeeft.
+    'agent_dispatch_limit' => (int) env('JUNO_AGENT_DISPATCH_LIMIT', 5),
+
 ];

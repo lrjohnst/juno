@@ -4,6 +4,23 @@ App-specifieke changelog. Server-niveau werk staat in `/home/claude/CHANGELOG.md
 
 ---
 
+## 2026-12-30 — De agent kan zijn eigen dispatches en chats teruglezen
+
+- `GET /api/agent/dispatches` (recht `dispatch.read`): de eigen dispatches van de agent van de tick die loopt, nieuwste
+  eerst, met prompt, status, `session_id` en antwoord. Standaard `juno.agent_dispatch_limit` (5, `JUNO_AGENT_DISPATCH_LIMIT`);
+  `?limit=` (hoogstens 50) en `?before=<id>` om verder terug te lezen. Nooit de dispatches van een collega.
+- `GET /api/agent/chats` (zelfde recht): de eigen chats, laatst gebruikt eerst, met aantal dispatches, eerste en laatste
+  tick en `current` (de chat die de volgende dispatch voortzet, `Agent::getSessionId()`).
+- Eigenaarschap: geen nieuwe tabel of kolom. `dispatches.agent_id` bestond al; een chat is een `session_id` en is van de
+  agent van wie de dispatches hem dragen (de kernel zet alleen de eigen chat voort). Een eigen `chats`-tabel komt pas als
+  chats eigenschappen krijgen (naam, reden, status).
+- Nieuw recht `dispatch.read` in `ApiToken::ABILITIES`; token `juno` heeft het gekregen. `facilities.md` (document 12)
+  beschrijft de twee endpoints.
+- Getest via de HTTP-kernel in een teruggedraaide transactie: 409 zonder lopende tick, 403 zonder recht, standaard 5,
+  `limit`, `before`, 422 bij `limit=99`, collega's blijven onzichtbaar, huidige en oude chat.
+
+---
+
 ## 2026-12-29 — Een niet-geclaimde tick blijft niet meer eindeloos open staan
 
 - Probleem: `schedule()` zet geen tick klaar zolang er een open tick is, en `abandonStale()` kijkt alleen naar

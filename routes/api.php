@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Agent\ChatController as AgentChatController;
+use App\Http\Controllers\Agent\DispatchController as AgentDispatchController;
 use App\Http\Controllers\Agent\EmailController as AgentEmailController;
 use App\Http\Controllers\Agent\JournalController as AgentJournalController;
 use App\Http\Controllers\AgentController;
@@ -34,6 +36,8 @@ Route::middleware('juno.ability:kernel')->group(function () {
 Route::prefix('agent')->group(function () {
     Route::get('/journal', [AgentJournalController::class, 'index'])->middleware('juno.ability:journal.read');
     Route::post('/journal', [AgentJournalController::class, 'store'])->middleware('juno.ability:journal.write');
+    Route::get('/dispatches', [AgentDispatchController::class, 'index'])->middleware('juno.ability:dispatch.read');
+    Route::get('/chats', [AgentChatController::class, 'index'])->middleware('juno.ability:dispatch.read');
     Route::get('/emails', [AgentEmailController::class, 'index'])->middleware('juno.ability:email.read');
     Route::post('/emails', [AgentEmailController::class, 'store'])->middleware('juno.ability:email.send');
 });
