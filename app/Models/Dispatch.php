@@ -19,7 +19,7 @@ class Dispatch extends Model
 {
     public const PERMISSION_MODES = ['bypassPermissions'];
 
-    protected $fillable = ['tick_id', 'agent_id', 'prompt', 'permission_mode'];
+    protected $fillable = ['tick_id', 'agent_id', 'prompt', 'permission_mode', 'resume_session_id'];
 
     public function tick(): BelongsTo
     {
@@ -96,22 +96,33 @@ class Dispatch extends Model
     }
 
     /**
-     * Geeft opdrachten op die na dispatch_timeout + 5 minuten nog op Started staan: de kernel stopt
-     * ze zelf na dispatch_timeout, dus dan is de kernel waarschijnlijk gecrasht.
+     * Geeft opdrachten op die na dispatch_timeout + 5 minuten nog op Started staan (de kernel stopt ze zelf na
+     * dispatch_timeout, dus dan is hij waarschijnlijk gecrasht) en aangevraagde opdrachten die na tick_abandon_after
+     * minuten nog op Requested staan.
      */
     public static function abandonStale(): int
     {
-        $minutes = (int) config('juno.dispatch_timeout') + 5;
         $abandoned = 0;
 
-        foreach (static::whereStatus(DispatchEventLabel::Started)->get() as $dispatch) {
-            if ($dispatch->getStatus()->happened_at->gt(now()->subMinutes($minutes))) {
+        // Een aangevraagde opdracht wacht op de kernel tot na de huidige opdracht: de ruimte van een hele tick.
+        $limits = [
+            DispatchEventLabel::Started->value => (int) config('juno.dispatch_timeout') + 5,
+            DispatchEventLabel::Requested->value => (int) config('juno.tick_abandon_after'),
+        ];
+
+        foreach (static::whereStatus(DispatchEventLabel::Started, DispatchEventLabel::Requested)->get() as $dispatch) {
+            $status = $dispatch->getStatus();
+            $minutes = $limits[$status->label->value];
+
+            if ($status->happened_at->gt(now()->subMinutes($minutes))) {
                 continue;
             }
 
             $dispatch->setStatus([
                 'label' => DispatchEventLabel::Abandoned,
-                'description' => "Geen afsluiting binnen {$minutes} minuten na Started.",
+                'description' => $status->label === DispatchEventLabel::Requested
+                    ? "Niet uitgevoerd binnen {$minutes} minuten na Requested."
+                    : "Geen afsluiting binnen {$minutes} minuten na Started.",
             ]);
             $abandoned++;
         }

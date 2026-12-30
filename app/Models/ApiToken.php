@@ -20,6 +20,7 @@ class ApiToken extends Model
         'library.read' => 'Library lezen',
         'library.write' => 'Library schrijven',
         'dispatch.read' => 'Eigen dispatches (opdrachten en antwoorden) en chats van de agent van de tick die loopt lezen',
+        'dispatch.request' => 'Een Claude Code-opdracht aanvragen namens de agent van de tick die loopt (de kernel voert hem uit)',
         'journal.read' => 'Journal lezen',
         'journal.write' => 'Journal schrijven (bij de tick die loopt)',
         'email.read' => 'Berichten van en aan de agent van de tick die loopt lezen',

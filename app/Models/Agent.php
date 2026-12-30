@@ -160,6 +160,16 @@ class Agent extends Model
     }
 
     /**
+     * Is dit een chat van deze agent (een session_id in het resultaat van een van zijn dispatches)?
+     */
+    public function hasChat(string $sessionId): bool
+    {
+        return DispatchResult::where('session_id', $sessionId)
+            ->whereHas('dispatch', fn (Builder $dispatch) => $dispatch->where('agent_id', $this->id))
+            ->exists();
+    }
+
+    /**
      * Nieuwe berichten bij $tick: alles wat binnenkwam na de Claimed van zijn vorige tick, tot en met de
      * Claimed van $tick. Een bericht dat tijdens $tick binnenkomt, is dus nieuw bij de volgende tick.
      */

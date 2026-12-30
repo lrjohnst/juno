@@ -1,7 +1,7 @@
 /* Site-specific styles — overrides theme.css */
 
 /* Statuslabels: één kleur per betekenis */
-.pill-Scheduled, .pill-Started { background:color-mix(in srgb, var(--primary) 12%, white); color:var(--primary-dark); }
+.pill-Scheduled, .pill-Requested, .pill-Started { background:color-mix(in srgb, var(--primary) 12%, white); color:var(--primary-dark); }
 .pill-Claimed, .pill-Paused { background:#fdf3dc; color:#8a5a00; }
 .pill-Finished, .pill-Resumed { background:#eafaf1; color:#1e7d4f; }
 .pill-Failed, .pill-TimedOut, .pill-Abandoned { background:#fdeceb; color:#b23a2a; }

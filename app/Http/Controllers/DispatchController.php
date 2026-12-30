@@ -38,6 +38,36 @@ class DispatchController extends Controller
         ], 201);
     }
 
+    /**
+     * De opdrachten die agents tijdens $tick hebben aangevraagd en die de kernel nog moet uitvoeren, oudste eerst.
+     */
+    public function requested(Tick $tick): JsonResponse
+    {
+        $dispatches = $tick->dispatches()->whereStatus(DispatchEventLabel::Requested)->orderBy('id')->get();
+
+        return response()->json(['dispatches' => $dispatches->map(fn (Dispatch $dispatch) => [
+            'id' => $dispatch->id,
+            'agent_id' => $dispatch->agent_id,
+            'prompt' => $dispatch->prompt,
+            'permission_mode' => $dispatch->permission_mode,
+            'resume_session_id' => $dispatch->resume_session_id,
+        ])]);
+    }
+
+    /**
+     * De kernel pakt een aangevraagde opdracht op: Requested → Started. Antwoord zoals bij store().
+     */
+    public function start(Dispatch $dispatch): JsonResponse
+    {
+        try {
+            $dispatch->setStatus(['label' => DispatchEventLabel::Started, 'description' => 'Gestart door de kernel.']);
+        } catch (InvalidDispatchTransition $e) {
+            return response()->json(['message' => $e->getMessage()], 409);
+        }
+
+        return response()->json(['id' => $dispatch->id, 'timeout_seconds' => (int) config('juno.dispatch_timeout') * 60]);
+    }
+
     public function storeEvent(Request $request, Dispatch $dispatch): JsonResponse
     {
         $data = $request->validate([

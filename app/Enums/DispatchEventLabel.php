@@ -3,10 +3,12 @@
 namespace App\Enums;
 
 /**
- * Levenscyclus van een Claude Code-opdracht: Started → Finished | Failed | TimedOut | Abandoned.
+ * Levenscyclus van een Claude Code-opdracht: Started → Finished | Failed | TimedOut | Abandoned. Een opdracht die een
+ * agent aanvraagt begint met Requested en wordt door de kernel Started (of Abandoned als niemand hem oppakt).
  */
 enum DispatchEventLabel: string
 {
+    case Requested = 'Requested';
     case Started = 'Started';
     case Finished = 'Finished';
     case Failed = 'Failed';
@@ -18,7 +20,7 @@ enum DispatchEventLabel: string
      */
     public static function open(): array
     {
-        return [self::Started];
+        return [self::Requested, self::Started];
     }
 
     /**
@@ -34,8 +36,10 @@ enum DispatchEventLabel: string
     public function canFollow(?self $previous): bool
     {
         return match ($this) {
-            self::Started => $previous === null,
-            self::Finished, self::Failed, self::TimedOut, self::Abandoned => $previous === self::Started,
+            self::Requested => $previous === null,
+            self::Started => $previous === null || $previous === self::Requested,
+            self::Finished, self::Failed, self::TimedOut => $previous === self::Started,
+            self::Abandoned => $previous === self::Started || $previous === self::Requested,
         };
     }
 }

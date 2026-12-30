@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Agent\ChatController as AgentChatController;
 use App\Http\Controllers\Agent\DispatchController as AgentDispatchController;
+use App\Http\Controllers\Agent\DispatchRequestController as AgentDispatchRequestController;
 use App\Http\Controllers\Agent\EmailController as AgentEmailController;
 use App\Http\Controllers\Agent\JournalController as AgentJournalController;
 use App\Http\Controllers\AgentController;
@@ -23,6 +24,8 @@ Route::middleware('juno.ability:kernel')->group(function () {
     Route::get('/ticks/{tick}/documents', [DocumentController::class, 'index']);
     Route::post('/ticks/{tick}/documents/{name}', [DocumentController::class, 'store']);
     Route::post('/ticks/{tick}/dispatches', [DispatchController::class, 'store']);
+    Route::get('/ticks/{tick}/dispatches/requested', [DispatchController::class, 'requested']);
+    Route::post('/dispatches/{dispatch}/start', [DispatchController::class, 'start']);
     Route::post('/dispatches/{dispatch}/events', [DispatchController::class, 'storeEvent']);
     Route::post('/dispatches/{dispatch}/result', [DispatchController::class, 'storeResult']);
     Route::get('/journal', [JournalController::class, 'index']);
@@ -37,6 +40,7 @@ Route::prefix('agent')->group(function () {
     Route::get('/journal', [AgentJournalController::class, 'index'])->middleware('juno.ability:journal.read');
     Route::post('/journal', [AgentJournalController::class, 'store'])->middleware('juno.ability:journal.write');
     Route::get('/dispatches', [AgentDispatchController::class, 'index'])->middleware('juno.ability:dispatch.read');
+    Route::post('/dispatches', [AgentDispatchRequestController::class, 'store'])->middleware('juno.ability:dispatch.request');
     Route::get('/chats', [AgentChatController::class, 'index'])->middleware('juno.ability:dispatch.read');
     Route::get('/emails', [AgentEmailController::class, 'index'])->middleware('juno.ability:email.read');
     Route::post('/emails', [AgentEmailController::class, 'store'])->middleware('juno.ability:email.send');

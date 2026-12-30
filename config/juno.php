@@ -52,4 +52,7 @@ return [
     // GET /agent/dispatches: zoveel opdrachten (nieuwste eerst) als de agent niet zelf ?limit= meegeeft.
     'agent_dispatch_limit' => (int) env('JUNO_AGENT_DISPATCH_LIMIT', 5),
 
+    // POST /agent/dispatches: hoeveel opdrachten een agent per tick mag aanvragen (ze tellen mee voor Lucas' limiet).
+    'agent_dispatch_requests_per_tick' => (int) env('JUNO_AGENT_DISPATCH_REQUESTS_PER_TICK', 3),
+
 ];

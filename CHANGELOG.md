@@ -16,6 +16,17 @@ App-specifieke changelog. Server-niveau werk staat in `/home/claude/CHANGELOG.md
   chats eigenschappen krijgen (naam, reden, status).
 - Nieuw recht `dispatch.read` in `ApiToken::ABILITIES`; token `juno` heeft het gekregen. `facilities.md` (document 12)
   beschrijft de twee endpoints.
+- `POST /api/agent/dispatches` (recht `dispatch.request`): een agent **vraagt** een Claude Code-opdracht aan. De handler start
+  niets (dat doet alleen de kernel, pull-model): de dispatch krijgt het nieuwe event `Requested` en de kernel voert hem uit
+  na de huidige opdracht van de tick; het antwoord leest de agent bij zijn volgende tick. Body `{prompt, chat?}`; `chat` =
+  `current` (standaard), `new` of de `session_id` van een eigen chat. Prompt hoogstens 30.000 tekens (argv-limiet), hoogstens
+  `juno.agent_dispatch_requests_per_tick` (3) aanvragen per tick (409), vreemde of onbekende chat 422.
+- Migratie: `dispatches.resume_session_id` (nullable): de chat die de kernel moet voortzetten.
+- Levenscyclus: `Requested → Started | Abandoned`. Een aangevraagde opdracht die na `tick_abandon_after` nog op Requested
+  staat, wordt Abandoned (`Dispatch::abandonStale()`).
+- Kernel-routes (recht `kernel`): `GET /ticks/{tick}/dispatches/requested` en `POST /dispatches/{dispatch}/start`
+  (Requested → Started, antwoord met `timeout_seconds`). **De kernel gebruikt ze nog niet**, dus `dispatch.request` is bewust
+  nog niet aan token `juno` gegeven en `facilities.md` noemt de aanvraag nog niet.
 - Getest via de HTTP-kernel in een teruggedraaide transactie: 409 zonder lopende tick, 403 zonder recht, standaard 5,
   `limit`, `before`, 422 bij `limit=99`, collega's blijven onzichtbaar, huidige en oude chat.
 
