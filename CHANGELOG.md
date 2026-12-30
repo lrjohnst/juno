@@ -4,6 +4,17 @@ App-specifieke changelog. Server-niveau werk staat in `/home/claude/CHANGELOG.md
 
 ---
 
+## 2026-12-30 (III) — Het rolprompt is een gewoon document
+
+- `role_*.md` krijgt geen aparte behandeling meer: op de teampagina is het een vinkje zoals elk document (aan- en uitvinken, en
+  of het als bestand klaarstaat regel je op het document zelf). De uitleg "gaat in de prompt, niet in de context" is weg.
+- `GET /ticks/{tick}/agent`: het veld `role_prompt` is vervallen; het rolprompt staat in `documents` zodra het aan de agent
+  gekoppeld is. Elk rolprompt is aan zijn eigen agent gekoppeld (`file = true`, dus gedrag onveranderd).
+- Open: `agents.role_document_id` en de kolom "Rolprompt" in het teamoverzicht bestaan nog; ze hebben geen functie meer
+  behalve het tonen van de link.
+
+---
+
 ## 2026-12-30 (II) — Documenten: klaarzetten als bestand of niet
 
 - `documents.file` (boolean, standaard true; migratie `add_file_to_documents_table`): true = de kernel zet het document klaar

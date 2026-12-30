@@ -37,16 +37,12 @@
                 <textarea name="summary" rows="3">{{ old('summary', $agent->summary) }}</textarea>
             </label>
             @if ($agent->kind->value === 'Agent')
-                <p style="margin:12px 0 6px"><strong>Documenten die de kernel klaarzet</strong> <span class="muted">in workspace/context</span></p>
+                <p style="margin:12px 0 6px"><strong>Documenten</strong></p>
                 <div class="actions">
                     @foreach ($documents as $document)
-                        @continue($document->id === $agent->role_document_id)
                         <label><input type="checkbox" name="documents[]" value="{{ $document->id }}" @checked($agent->documents->contains($document))> <span class="mono">{{ $document->name }}</span></label>
                     @endforeach
                 </div>
-                <p class="muted" style="margin-top:6px">Rolprompt (gaat in de prompt, niet in de context):
-                    @if ($agent->roleDocument) <a href="{{ route('documents.show', $agent->roleDocument) }}">{{ $agent->roleDocument->name }}</a> @else — @endif
-                </p>
             @endif
             <div class="actions" style="margin-top:10px"><button class="btn-primary" type="submit">Opslaan</button></div>
         </form>
