@@ -26,6 +26,7 @@ class AgentController extends Controller
 
         return response()->json([
             'agent' => $agent->only(['id', 'name', 'role', 'summary']),
+            'role_prompt' => $agent->roleDocument?->getContent($tick),
             // Per document ook of de kernel het als bestand klaarzet (file) of zelf verwerkt.
             'documents' => $agent->documents()->orderBy('name')->get(['name', 'file'])->map->only(['name', 'file']),
             'team' => Agent::whereKeyNot($agent->id)->orderBy('id')->get(['name', 'kind', 'role', 'summary']),
