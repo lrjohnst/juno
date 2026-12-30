@@ -4,6 +4,20 @@ App-specifieke changelog. Server-niveau werk staat in `/home/claude/CHANGELOG.md
 
 ---
 
+## 2026-12-30 (II) — Documenten: klaarzetten als bestand of niet
+
+- `documents.file` (boolean, standaard true; migratie `add_file_to_documents_table`): true = de kernel zet het document klaar
+  als bestand in `workspace/context/`; false = wel beschikbaar via de API, maar de kernel verwerkt het zelf (bijvoorbeeld in de
+  prompt). De handler geeft de aanwijzing, `tick.php` volgt hem.
+- `GET /ticks/{tick}/documents` geeft per document ook `file`. `GET /ticks/{tick}/agent`: `documents` is nu een lijst
+  `{name, file}` in plaats van alleen namen (nog geen gebruiker).
+- Scherm Documenten: kolom en vinkje "Als bestand klaarzetten" (aanmaken en op de documentpagina).
+- Nieuw document `context.md` (de beschrijving van het harness en de regels, voor in elke prompt) met `file = false`, bij geen
+  enkele agent gekoppeld, `follows_rollback` uit. Wat de kernel ermee doet, is nog niet gebouwd.
+- Getest: API-uitvoer, beide schermen (render) en opslaan (teruggedraaid).
+
+---
+
 ## 2026-12-30 — De agent kan zijn eigen dispatches en chats teruglezen
 
 - `GET /api/agent/dispatches` (recht `dispatch.read`): de eigen dispatches van de agent van de tick die loopt, nieuwste

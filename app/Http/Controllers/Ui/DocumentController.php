@@ -30,11 +30,13 @@ class DocumentController extends Controller
             // Wordt een bestandsnaam in workspace/context: geen paden en geen punt vooraan.
             'name' => ['required', 'string', 'max:120', 'regex:/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/', 'unique:documents,name'],
             'follows_rollback' => ['sometimes', 'boolean'],
+            'file' => ['sometimes', 'boolean'],
         ], ['name.regex' => 'Alleen letters, cijfers, punt, streepje en underscore; geen punt vooraan.']);
 
         $document = Document::create([
             'name' => $data['name'],
             'follows_rollback' => $request->boolean('follows_rollback'),
+            'file' => $request->boolean('file'),
         ]);
 
         return redirect()->route('documents.show', $document)->with('success', "Document {$document->name} aangemaakt.");
@@ -59,11 +61,9 @@ class DocumentController extends Controller
 
     public function update(Request $request, Document $document): RedirectResponse
     {
-        $document->update(['follows_rollback' => $request->boolean('follows_rollback')]);
+        $document->update(['follows_rollback' => $request->boolean('follows_rollback'), 'file' => $request->boolean('file')]);
 
-        return back()->with('success', $document->follows_rollback
-            ? "{$document->name} volgt nu een rollback."
-            : "{$document->name} volgt een rollback niet meer: elke tick ziet de nieuwste versie.");
+        return back()->with('success', "{$document->name} opgeslagen: ".($document->follows_rollback ? 'volgt een rollback' : 'nieuwste versie voor elke tick').', '.($document->file ? 'klaargezet als bestand.' : 'niet als bestand klaargezet.'));
     }
 
     /**

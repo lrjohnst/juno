@@ -14,15 +14,19 @@ use Illuminate\Support\Str;
  * follows_rollback = true: de stand bij een tick is de nieuwste versie van een tick op zijn route
  * terug (getAncestors), dus een rollback draait het document mee terug.
  * follows_rollback = false: altijd de nieuwste versie, over alle branches heen.
+ *
+ * file = true: de kernel zet het document klaar als bestand in workspace/context/.
+ * file = false: wel beschikbaar via de API, maar de kernel verwerkt het zelf (bijvoorbeeld in de prompt).
  */
 class Document extends Model
 {
-    protected $fillable = ['name', 'follows_rollback'];
+    protected $fillable = ['name', 'follows_rollback', 'file'];
 
     protected function casts(): array
     {
         return [
             'follows_rollback' => 'boolean',
+            'file' => 'boolean',
         ];
     }
 

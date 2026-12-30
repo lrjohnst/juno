@@ -9,8 +9,9 @@
     <div class="card-panel">
         <form method="post" action="{{ route('documents.update', $document) }}" class="actions">@csrf @method('patch')
             <label><input type="hidden" name="follows_rollback" value="0"><input type="checkbox" name="follows_rollback" value="1" @checked($document->follows_rollback)> Volgt rollback</label>
+            <label><input type="hidden" name="file" value="0"><input type="checkbox" name="file" value="1" @checked($document->file)> Als bestand klaarzetten</label>
             <button class="btn-sm" type="submit">Opslaan</button>
-            <span class="muted">Aan: de stand volgt de route van de tick (een rollback draait hem terug). Uit: elke tick ziet de nieuwste versie.</span>
+            <span class="muted">Volgt rollback — aan: de stand volgt de route van de tick (een rollback draait hem terug); uit: elke tick ziet de nieuwste versie. Als bestand — aan: de kernel zet het klaar in <span class="mono">context/</span>; uit: wel via de API beschikbaar, maar de kernel verwerkt het zelf.</span>
         </form>
     </div>
 

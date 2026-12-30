@@ -32,6 +32,7 @@ class DocumentController extends Controller
                 $version = $document->getVersion($tick);
 
                 return [$document->name => $version ? [
+                    'file' => $document->file,
                     'content' => $version->content,
                     'version_id' => $version->id,
                     'tick_id' => $version->tick_id,
